@@ -1,2 +1,77 @@
-�jh�ص�w�h��w��)���b�+Qy�-#_'{_���y�-�-|��m�jh��ڞ���޵�-���h��w������Z����^��-���"jh��kj{%jب���zȦ���zp��j'~�&�ZjW����r���x�x����zsZ�(�*'~�&�ZjW������⁫b�x�x����zt�n�+��b�w�o�ƥz�ޟ�.n�+��b�x�x����zpڲ�j�_�������?z�j�[��ݎ�'�jh�קI�m�x,~�&�ZjW������m�x,��'�jh�קU�bu�b�w�o�ƥz�ޟ�ږ'Z�*'��'�jh�קE�h���������?z�z�+���x����zsh�'�q�b�w�o�ƥz�ޟ��'�q�b�x�x����zp.��o�ƥz�ޟ����x������
-���w�o�ƥz������&��㲉⚚+�8B4֯����߮������?��7�ھ(�*'��'�jh���Ԯn�+��b�w�o�ƥz�����˛���ب�;(�)���s�#Cj�[���~�&�ZjW��8~��j�[��ݎ�'�jh���Ԟ�ا���o�ƥz�����ǭ�)�;(�)���s�#UjX�jب����hq�^����#��bu�b�x�x������E�h���������?��7�ަ���;(�)���s�#M�؟�ƭ��߮������?��7��'�q�b�x�x�������a~�&�ZjW��8~�ں�c��ܢ{-��(��
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+
+// Import translation files
+import enCommon from './locales/en/common.json';
+import enNavigation from './locales/en/navigation.json';
+import enSubscription from './locales/en/subscription.json';
+import enDashboard from './locales/en/dashboard.json';
+import enSettings from './locales/en/settings.json';
+import enValidation from './locales/en/validation.json';
+import enReports from './locales/en/reports.json';
+import enNotification from './locales/en/notification.json';
+import enAuth from './locales/en/auth.json';
+
+import zhCNCommon from './locales/zh-CN/common.json';
+import zhCNNavigation from './locales/zh-CN/navigation.json';
+import zhCNSubscription from './locales/zh-CN/subscription.json';
+import zhCNDashboard from './locales/zh-CN/dashboard.json';
+import zhCNSettings from './locales/zh-CN/settings.json';
+import zhCNValidation from './locales/zh-CN/validation.json';
+import zhCNReports from './locales/zh-CN/reports.json';
+import zhCNNotification from './locales/zh-CN/notification.json';
+import zhCNAuth from './locales/zh-CN/auth.json';
+
+const resources = {
+  en: {
+    common: enCommon,
+    navigation: enNavigation,
+    subscription: enSubscription,
+    dashboard: enDashboard,
+    settings: enSettings,
+    validation: enValidation,
+    reports: enReports,
+    notification: enNotification,
+    auth: enAuth,
+  },
+  'zh-CN': {
+    common: zhCNCommon,
+    navigation: zhCNNavigation,
+    subscription: zhCNSubscription,
+    dashboard: zhCNDashboard,
+    settings: zhCNSettings,
+    validation: zhCNValidation,
+    reports: zhCNReports,
+    notification: zhCNNotification,
+    auth: zhCNAuth,
+  },
+};
+
+i18n
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    resources,
+    fallbackLng: 'zh-CN',
+    lng: 'zh-CN',
+    debug: process.env.NODE_ENV === 'development',
+    
+    interpolation: {
+      escapeValue: false, // React already escapes by default
+    },
+    
+    detection: {
+      order: ['localStorage'],
+      caches: ['localStorage'],
+    },
+    
+    react: {
+      useSuspense: true,
+    },
+    
+    ns: ['common', 'navigation', 'subscription', 'dashboard', 'settings', 'validation', 'reports', 'notification', 'auth'],
+    defaultNS: 'common',
+  });
+
+export default i18n;
