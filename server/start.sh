@@ -6,6 +6,18 @@ echo "[INFO] Starting Subscription Management Server..."
 # Set working directory
 cd /app
 
+# ===== Production safety checks (fail fast instead of insecure defaults) =====
+if [ "$NODE_ENV" = "production" ]; then
+    if [ -z "$ADMIN_PASSWORD" ] && [ -z "$ADMIN_PASSWORD_HASH" ]; then
+        echo "[ERROR] NODE_ENV=production requires ADMIN_PASSWORD or ADMIN_PASSWORD_HASH. Refusing to start with default admin password."
+        exit 1
+    fi
+    if [ -z "$SESSION_SECRET" ]; then
+        echo "[ERROR] NODE_ENV=production requires SESSION_SECRET. Refusing to start."
+        exit 1
+    fi
+fi
+
 # Ensure data directory exists for persistent storage
 if [ ! -d "/app/data" ]; then
     echo "[INFO] Creating data directory..."

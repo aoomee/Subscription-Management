@@ -48,7 +48,12 @@ if (trustProxyConfig !== undefined) {
 }
 
 // Middleware
-app.use(cors({ origin: true, credentials: true }));
+// CORS: allow credentials; restrict origins via CORS_ORIGIN (comma-separated) in production
+const corsOrigin = process.env.CORS_ORIGIN;
+app.use(cors({
+  origin: corsOrigin ? corsOrigin.split(',').map(s => s.trim()) : true,
+  credentials: true
+}));
 app.use(express.json());
 app.use(createSessionMiddleware());
 
@@ -70,8 +75,8 @@ notificationScheduler.start();
 // Serve static files from the public directory (frontend build)
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// API health check endpoint (requires login)
-app.get('/api/health', requireLogin, (req, res) => {
+// API health check endpoint (public - used by Docker healthchecks / load balancers)
+app.get('/api/health', (req, res) => {
   res.json({ message: 'Subscription Management Backend is running!', status: 'healthy' });
 });
 

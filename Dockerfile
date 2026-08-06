@@ -6,8 +6,8 @@ WORKDIR /app
 # Copy frontend package files first (for better caching)
 COPY package*.json ./
 
-# Install frontend dependencies
-RUN npm install
+# Install frontend dependencies (reproducible via lockfile)
+RUN npm ci
 
 # Copy configuration files
 COPY tsconfig*.json ./
@@ -35,8 +35,8 @@ WORKDIR /app/server
 # Copy backend package files
 COPY server/package*.json ./
 
-# Install backend dependencies (production only)
-RUN npm install --omit=dev
+# Install backend dependencies (production only, reproducible via lockfile)
+RUN npm ci --omit=dev
 
 # Production stage
 FROM node:20-alpine AS production
