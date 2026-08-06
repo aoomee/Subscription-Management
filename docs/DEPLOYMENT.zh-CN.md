@@ -461,3 +461,47 @@ mkdir -p data && chown 1001:1001 data
 - API 文档：`docs/API_DOCUMENTATION.md`
 - 认证说明：`docs/AUTHENTICATION.md`
 - 后端架构：`docs/BACKEND_ARCHITECTURE.md`
+
+---
+
+## 14. 部署验证清单（从零到可用的完整步骤）
+
+照着下面的步骤从零部署，**每步确认 ✓ 再进入下一步**。
+
+### 阶段 1：仓库侧准备
+
+- [ ] main 分支代码是最终美化版（绿色主题 + 中文）
+- [ ] 镜像已发布：`ghcr.io/aoomee/subman:latest` 存在（Actions 构建成功）
+      - 检查构建：https://github.com/aoomee/subman/actions
+- [ ] GHCR 包已设为 **Public**（https://github.com/users/aoomee/packages/container/package/subman）
+
+### 阶段 2：服务器准备
+
+- [ ] Docker ≥ 20.10：`docker --version`
+- [ ] Docker Compose ≥ 2.20：`docker compose version`
+- [ ] 已放行防火墙端口 3001（或反代端口 443/80）
+- [ ] 磁盘空间充足（镜像约 200MB+，数据量看订阅量）
+
+### 阶段 3：部署操作
+
+- [ ] `git clone https://github.com/aoomee/subman.git && cd subman`
+- [ ] `cp .env.production.example .env`
+- [ ] `.env` 已设置 `ADMIN_PASSWORD`（或 `ADMIN_PASSWORD_HASH`）
+- [ ] `.env` 已设置 `SESSION_SECRET`（用 `openssl rand -hex 32` 生成）
+- [ ] （可选）`.env` 已设置 `CORS_ORIGIN`（有域名/反代时）
+- [ ] `docker compose up -d`
+
+### 阶段 4：启动验证
+
+- [ ] `docker compose ps` 显示 `Up` 且状态为 `(healthy)`
+- [ ] `curl http://localhost:3001/api/health` 返回 `{"message":"...","status":"healthy"}`
+- [ ] 浏览器访问 `http://服务器IP:3001`，页面正常加载（绿色主题）
+- [ ] 用 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 能成功登录
+- [ ] 日志无 ERROR：`docker compose logs --tail=100 subscription-manager`
+
+### 阶段 5：收尾加固
+
+- [ ] 已配置反向代理 + HTTPS（见第 9 章）
+- [ ] 已配置定时备份（见 8.2）
+- [ ] 重启一次服务，确认登录状态仍有效（验证 `SESSION_SECRET` 固定生效）
+- [ ] 已把 `ADMIN_PASSWORD` 换成不可猜测的强密码
