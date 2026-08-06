@@ -4,6 +4,8 @@
 
 A modern subscription management system that helps users easily manage and track expenses and renewals for various subscription services.
 
+> 🚀 简体中文部署文档：请看 [docs/DEPLOYMENT.zh-CN.md](docs/DEPLOYMENT.zh-CN.md)（含 .env 详解、反向代理 HTTPS、备份恢复、镜像发布、常见问题）
+
 ## 📸 Interface Preview
 
 ### Dashboard - Smart Expense Overview
@@ -84,64 +86,70 @@ A modern subscription management system that helps users easily manage and track
 ### Deployment
 - **Containerization**: Docker + Docker Compose
 - **Process Management**: dumb-init
-- **Health Checks**: Built-in health check endpoints
+- **Health Checks**: Built-in health check endpoints (`/api/health`)
 
 ## 🚀 Quick Start
 
 ### Requirements
-- Node.js 20+
-- Docker & Docker Compose (recommended)
+- Node.js 20+ (local dev only)
+- Docker & Docker Compose (recommended for deployment)
 
 ### Docker Deployment (Recommended)
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
-   cd subscription-management
+   git clone https://github.com/aoomee/subman.git
+   cd subman
    ```
 
 2. **Configure environment variables**
    ```bash
    cp .env.production.example .env
-   # Open the .env file to fill in or modify parameters (such as port, database path, Telegram settings, etc.)
+   # Edit .env — set ADMIN_PASSWORD and SESSION_SECRET (REQUIRED, see step 3)
    ```
 
-3. **Choose image source and start the service**
-   
-   **A. Start with the latest published image (fastest and simplest)**
+3. **⚠️ Production security gate (non-negotiable)**
+   The container refuses to start in `NODE_ENV=production` unless you set:
+   - `ADMIN_PASSWORD` (or `ADMIN_PASSWORD_HASH`) — never run with the default `admin/admin`
+   - `SESSION_SECRET` — generate one: `openssl rand -hex 32`
+   - Admin password hash (optional, safer): `node -e "console.log(require('bcryptjs').hashSync('YourPassword',10))"`
+
+4. **Start the service (uses YOUR OWN image from GHCR)**
+
+   **A. Pull prebuilt image (default, recommended)**
    ```bash
    docker compose up -d
    ```
-   - By default, the latest image (`ghcr.io/huhusmang/subscription-management:latest`) will be used.
-   - If you want to use a specific tag, edit the `image:` field in `docker-compose.yml`, or pull manually:
-     ```bash
-     docker pull ghcr.io/huhusmang/subscription-management:<tag>
-     ```
+   - Defaults to your own image `ghcr.io/aoomee/subman:latest`, built & published automatically by CI on every push to `main`.
+   - First time: make sure the GHCR package is set to **Public** (Package settings → Change visibility), otherwise `docker pull` needs a token.
+   - To pin a tag, edit `image:` in `docker-compose.yml` (e.g. `ghcr.io/aoomee/subman:main` or `:v1.0.0`).
 
-   **B. Build the image locally (optional)**
-   - Comment out the `image` line and uncomment the `build` section in `docker-compose.yml`, then:
+   **B. Build locally (optional)**
+   - In `docker-compose.yml`, comment out the `image:` line and uncomment the `build:` section, then:
      ```bash
-     docker compose build && docker compose up -d
+     docker compose up -d --build
      ```
 
    **C. Run with `docker run`**
    ```bash
    docker run -d \
      --name subscription-manager \
+     -e NODE_ENV=production \
      -e SESSION_SECRET=your_session_secret \
      -e ADMIN_USERNAME=admin \
      -e ADMIN_PASSWORD=your_admin_password \
      -e PORT=3001 \
      -v subscription-data:/app/data \
      -p 3001:3001 \
-     ghcr.io/huhusmang/subscription-management:latest
+     ghcr.io/aoomee/subman:latest
    ```
-   - Add extra `-e` flags for optional settings (e.g. `-e TIANAPI_KEY=...`, `-e BASE_CURRENCY=USD`) as needed.
-   - Prefer secrets management or an `.env` file in production; you can swap the `-e` flags for `--env-file /absolute/path/to/.env` if your environment supports it.
 
-4. **Access the application**
+5. **Access the application**
    - Frontend: http://localhost:3001
-   - The default port can be customized in the `.env` file (if you change it, make sure to update the `ports` setting accordingly)
+   - Data persists in the `subscription-data` volume (`/app/data`) — backup by copying `database.sqlite`.
+   - Health check: `curl http://localhost:3001/api/health` → `{"message":"Subscription Management Backend is running!","status":"healthy"}`
+
+> 📘 **Full deployment guide (Chinese)**: [docs/DEPLOYMENT.zh-CN.md](docs/DEPLOYMENT.zh-CN.md) — covers .env reference, publishing your image to GHCR, reverse proxy + HTTPS, backup/restore and troubleshooting.
 
 ### Local Development
 
@@ -212,6 +220,9 @@ ADMIN_PASSWORD=your_secure_password
 # SESSION_COOKIE_SAMESITE=lax       # Adjust SameSite policy (lax|strict|none)
 # On first start the server will print a derived ADMIN_PASSWORD_HASH. Copy that hash into your .env and remove ADMIN_PASSWORD when you deploy.
 
+# CORS allowed origins (comma-separated). Leave empty to allow all (not recommended in production)
+# CORS_ORIGIN=https://sub.example.com,https://example.com
+
 # Telegram notification settings (optional, for Telegram notifications)
 # Get from @BotFather on Telegram
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
@@ -235,7 +246,7 @@ NOTIFICATION_DEFAULT_ADVANCE_DAYS=7
 NOTIFICATION_DEFAULT_REPEAT_NOTIFICATION=false
 
 # Container image selection (optional)
-# IMAGE_TAG controls which published image tag docker compose uses
+# Your own image is published to ghcr.io/aoomee/subman by CI. IMAGE_TAG controls which tag docker compose uses.
 # e.g. IMAGE_TAG=sha-d025f79 or IMAGE_TAG=main or IMAGE_TAG=latest
 # IMAGE_TAG=latest
 ```

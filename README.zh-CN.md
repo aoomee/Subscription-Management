@@ -4,6 +4,8 @@
 
 一个现代化的订阅管理系统，帮助用户轻松管理和追踪各种订阅服务的费用和续费情况。
 
+> 🚀 完整部署指南（含 .env 详解、镜像发布、反向代理 HTTPS、备份恢复、常见问题）：请看 [docs/DEPLOYMENT.zh-CN.md](docs/DEPLOYMENT.zh-CN.md)
+
 ## 📸 界面预览
 
 ### 仪表板 - 智能费用概览
@@ -84,64 +86,70 @@
 ### 部署
 - **容器化**: Docker + Docker Compose
 - **进程管理**: dumb-init
-- **健康检查**: 内置健康检查端点
+- **健康检查**: 内置健康检查端点（`/api/health`）
 
 ## 🚀 快速开始
 
 ### 环境要求
-- Node.js 20+
-- Docker & Docker Compose (推荐)
+- Node.js 20+（仅本地开发）
+- Docker & Docker Compose (推荐部署方式)
 
 ### Docker 部署（推荐）
 
 1. **克隆项目代码**
    ```bash
-   git clone <repository-url>
-   cd subscription-management
+   git clone https://github.com/aoomee/subman.git
+   cd subman
    ```
 
 2. **配置环境变量**
    ```bash
    cp .env.production.example .env
-   # 打开 .env 文件，填写或修改相关参数（如端口、数据库路径、Telegram 配置等）
+   # 编辑 .env — 必须设置 ADMIN_PASSWORD 和 SESSION_SECRET（见第 3 步）
    ```
 
-3. **选择镜像来源并启动服务**
-   
-   **A. 从 GHCR 拉取官方镜像并启动（快速、最简方式）**
+3. **⚠️ 生产安全门禁（必配，否则拒绝启动）**
+   `NODE_ENV=production` 下容器启动前强制检查：
+   - `ADMIN_PASSWORD`（或 `ADMIN_PASSWORD_HASH`）— 禁止使用默认的 `admin/admin`
+   - `SESSION_SECRET` — 生成命令：`openssl rand -hex 32`
+   - 可选更安全的密码哈希：`node -e "console.log(require('bcryptjs').hashSync('你的密码',10))"`
+
+4. **启动服务（使用你自己的 GHCR 镜像）**
+
+   **A. 拉取预构建镜像（默认，推荐）**
    ```bash
    docker compose up -d
    ```
-   - 默认使用最新版镜像（`ghcr.io/huhusmang/subscription-management:latest`）。
-   - 如需指定具体 tag，可编辑 `docker-compose.yml` 的 `image:` 字段，或用如下命令手动拉取：
-     ```bash
-     docker pull ghcr.io/huhusmang/subscription-management:<tag>
-   ```
+   - 默认使用你自己的镜像 `ghcr.io/aoomee/subman:latest`，由 CI 在每次 push 到 `main` 时自动构建并发布。
+   - 首次使用：请将 GHCR 包设为 **Public**（Package settings → Change visibility），否则拉取需要登录。
+   - 如需固定版本，编辑 `docker-compose.yml` 的 `image:`（如 `ghcr.io/aoomee/subman:main` 或 `:v1.0.0`）。
 
-   **B. 本地自定义构建镜像运行**
-   - 在 `docker-compose.yml` 注释掉 `image` 行，并取消 `build` 部分的注释：
+   **B. 本地自定义构建（可选）**
+   - 在 `docker-compose.yml` 注释掉 `image:` 行，并取消 `build:` 部分的注释，然后：
      ```bash
-     docker compose build && docker compose up -d
+     docker compose up -d --build
      ```
 
    **C. 单条命令运行（适用于面板/命令执行器）**
    ```bash
    docker run -d \
      --name subscription-manager \
+     -e NODE_ENV=production \
      -e SESSION_SECRET=your_session_secret \
      -e ADMIN_USERNAME=admin \
      -e ADMIN_PASSWORD=your_admin_password \
      -e PORT=3001 \
      -v subscription-data:/app/data \
      -p 3001:3001 \
-     ghcr.io/huhusmang/subscription-management:latest
+     ghcr.io/aoomee/subman:latest
    ```
-   - 如需更多可选项，可继续追加 `-e`（例如 `-e TIANAPI_KEY=...`、`-e BASE_CURRENCY=USD`）。
-   - 也推荐使用更安全的密钥管理方式，改为 `--env-file /绝对路径/.env`。
 
-4. **访问应用界面**
+5. **访问应用界面**
    - 前端访问：http://localhost:3001
-   - 默认端口可在 `.env` 文件中自定义（如需更换，确保 `ports` 配置同步修改）
+   - 数据持久化在 `subscription-data` 卷（`/app/data`）— 备份即复制 `database.sqlite`。
+   - 健康检查：`curl http://localhost:3001/api/health` → `{"message":"Subscription Management Backend is running!","status":"healthy"}`
+
+> 📘 **完整部署指南**：[docs/DEPLOYMENT.zh-CN.md](docs/DEPLOYMENT.zh-CN.md)（含 .env 全变量详解、发布镜像到 GHCR、反向代理 HTTPS、备份恢复、常见问题排查）
 
 ### 本地开发
 
@@ -212,6 +220,9 @@ ADMIN_PASSWORD=your_secure_password
 # SESSION_COOKIE_SAMESITE=lax       # 控制 SameSite 策略（lax|strict|none）
 # 首次启动时会输出生成的 ADMIN_PASSWORD_HASH，可将其复制到 .env 并删除 ADMIN_PASSWORD 以提升安全性。
 
+# CORS 允许的来源（逗号分隔）。留空则允许所有来源（生产环境不推荐）
+# CORS_ORIGIN=https://sub.example.com,https://example.com
+
 # Telegram 通知设置 (可选，用于 Telegram 通知)
 # 从Telegram的@BotFather获取
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
@@ -235,7 +246,7 @@ NOTIFICATION_DEFAULT_ADVANCE_DAYS=7
 NOTIFICATION_DEFAULT_REPEAT_NOTIFICATION=false
 
 # 容器镜像选择（可选）
-# IMAGE_TAG 控制 docker compose 使用的镜像标签
+# 你自己的镜像由 CI 发布到 ghcr.io/aoomee/subman。IMAGE_TAG 控制 docker compose 使用的镜像标签。
 # 例如：IMAGE_TAG=sha-d025f79 或 IMAGE_TAG=main 或 IMAGE_TAG=latest
 # IMAGE_TAG=latest
 ```
