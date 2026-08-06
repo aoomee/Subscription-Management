@@ -8,92 +8,92 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --background: 75 25% 97%;
+    --foreground: 76 19% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 76 19% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --popover-foreground: 76 19% 12%;
+    --primary: 151 100% 18%;
+    --primary-foreground: 135 50% 97%;
+    --secondary: 75 50% 94%;
+    --secondary-foreground: 76 19% 12%;
+    --muted: 75 50% 94%;
+    --muted-foreground: 75 6% 43%;
+    --accent: 150 100% 27%;
+    --accent-foreground: 135 50% 97%;
+    --destructive: 355 100% 45%;
+    --destructive-foreground: 347 100% 98%;
+    --border: 83 50% 89%;
+    --input: 83 50% 89%;
+    --ring: 151 100% 18%;
+    --chart-1: 151 100% 18%;
+    --chart-2: 150 100% 27%;
+    --chart-3: 144 38% 46%;
+    --chart-4: 140 30% 63%;
+    --chart-5: 139 25% 78%;
+    --radius: 1rem;
 
     /* Additional theme variables for better dark mode support */
-    --success: 142 76% 36%;
+    --success: 150 100% 27%;
     --success-foreground: 355 7% 97%;
-    --warning: 48 96% 53%;
+    --warning: 38 100% 49%;
     --warning-foreground: 26 83% 14%;
     --info: 199 89% 48%;
     --info-foreground: 210 20% 98%;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 76 19% 12%;
+    --sidebar-primary: 151 100% 18%;
+    --sidebar-primary-foreground: 135 50% 97%;
+    --sidebar-accent: 75 50% 94%;
+    --sidebar-accent-foreground: 76 19% 12%;
+    --sidebar-border: 83 50% 89%;
+    --sidebar-ring: 151 100% 18%;
   }
 
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 6%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 6%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 16%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 16%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 16%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 27%;
-    --input: 0 0% 18%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --background: 140 27% 2%;
+    --foreground: 140 20% 97%;
+    --card: 135 20% 4%;
+    --card-foreground: 140 20% 97%;
+    --popover: 135 20% 4%;
+    --popover-foreground: 140 20% 97%;
+    --primary: 150 100% 27%;
+    --primary-foreground: 135 50% 97%;
+    --secondary: 138 25% 8%;
+    --secondary-foreground: 140 20% 97%;
+    --muted: 138 25% 8%;
+    --muted-foreground: 139 6% 55%;
+    --accent: 150 100% 27%;
+    --accent-foreground: 135 50% 97%;
+    --destructive: 352 94% 38%;
+    --destructive-foreground: 347 100% 98%;
+    --border: 136 17% 12%;
+    --input: 136 17% 12%;
+    --ring: 150 100% 27%;
+    --chart-1: 151 100% 18%;
+    --chart-2: 150 100% 27%;
+    --chart-3: 144 38% 46%;
+    --chart-4: 140 30% 63%;
+    --chart-5: 139 25% 78%;
 
     /* Dark mode theme variables */
-    --success: 142 71% 45%;
+    --success: 150 100% 27%;
     --success-foreground: 144 61% 20%;
-    --warning: 48 96% 53%;
+    --warning: 38 100% 49%;
     --warning-foreground: 26 83% 14%;
     --info: 199 89% 48%;
     --info-foreground: 210 20% 98%;
 
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 135 20% 4%;
+    --sidebar-foreground: 140 20% 97%;
+    --sidebar-primary: 150 100% 27%;
+    --sidebar-primary-foreground: 135 50% 97%;
+    --sidebar-accent: 138 25% 8%;
+    --sidebar-accent-foreground: 140 20% 97%;
+    --sidebar-border: 136 17% 12%;
+    --sidebar-ring: 150 100% 27%;
   }
 }
 
@@ -140,5 +140,35 @@
   * {
     -ms-overflow-style: none;  /* IE and Edge */
     scrollbar-width: none;  /* Firefox */
+  }
+}
+
+/* ============================================================
+   Tasko-style polish (green theme) — visual only
+   ============================================================ */
+@layer base {
+  .dark body {
+    background-image:
+      radial-gradient(1100px 520px at 85% -10%, hsl(150 100% 27% / 0.12), transparent 60%),
+      radial-gradient(900px 480px at -10% 115%, hsl(151 100% 18% / 0.08), transparent 55%);
+    background-attachment: fixed;
+  }
+}
+@layer components {
+  [data-slot="card"], [data-card] {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  [data-slot="card"]:hover, [data-card]:hover {
+    border-color: hsl(var(--ring) / 0.35);
+    box-shadow: 0 14px 34px -16px rgb(0 0 0 / 0.2);
+  }
+  button[data-slot="button"] {
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  button[data-slot="button"]:hover {
+    box-shadow: 0 12px 26px -14px hsl(var(--ring) / 0.6);
+  }
+  button[data-slot="button"]:not(:disabled):hover {
+    transform: translateY(-1px);
   }
 }

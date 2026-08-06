@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI 预览 — Subscription Manager (Tasko 绿)</title>
+<style>
+  :root {
+    --background: 75 25% 97%; --foreground: 76 19% 12%;
+    --card: 0 0% 100%; --card-foreground: 76 19% 12%;
+    --primary: 151 100% 18%; --primary-foreground: 135 50% 97%;
+    --secondary: 75 50% 94%; --secondary-foreground: 76 19% 12%;
+    --muted: 75 50% 94%; --muted-foreground: 75 6% 43%;
+    --accent: 150 100% 27%; --accent-foreground: 135 50% 97%;
+    --destructive: 355 100% 45%; --destructive-foreground: 347 100% 98%;
+    --border: 83 50% 89%; --input: 83 50% 89%; --ring: 151 100% 18%;
+    --chart-1: 151 100% 18%; --chart-2: 150 100% 27%; --chart-3: 144 38% 46%;
+    --chart-4: 140 30% 63%; --chart-5: 139 25% 78%;
+    --success: 150 100% 27%; --warning: 38 100% 49%; --info: 199 89% 48%;
+    --radius: 1rem;
+    --sidebar: 0 0% 100%; --sidebar-foreground: 76 19% 12%;
+    --sidebar-primary: 151 100% 18%; --sidebar-primary-foreground: 135 50% 97%;
+    --sidebar-accent: 75 50% 94%; --sidebar-accent-foreground: 76 19% 12%;
+    --sidebar-border: 83 50% 89%; --sidebar-ring: 151 100% 18%;
+  }
+  .dark {
+    --background: 140 27% 2%; --foreground: 140 20% 97%;
+    --card: 135 20% 4%; --card-foreground: 140 20% 97%;
+    --primary: 150 100% 27%; --primary-foreground: 135 50% 97%;
+    --secondary: 138 25% 8%; --secondary-foreground: 140 20% 97%;
+    --muted: 138 25% 8%; --muted-foreground: 139 6% 55%;
+    --accent: 150 100% 27%; --accent-foreground: 135 50% 97%;
+    --destructive: 352 94% 38%; --destructive-foreground: 347 100% 98%;
+    --border: 136 17% 12%; --input: 136 17% 12%; --ring: 150 100% 27%;
+    --sidebar: 135 20% 4%; --sidebar-foreground: 140 20% 97%;
+    --sidebar-primary: 150 100% 27%; --sidebar-primary-foreground: 135 50% 97%;
+    --sidebar-accent: 138 25% 8%; --sidebar-accent-foreground: 140 20% 97%;
+    --sidebar-border: 136 17% 12%; --sidebar-ring: 150 100% 27%;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: hsl(var(--background)); color: hsl(var(--foreground));
+    min-height: 100vh;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(1100px 520px at 85% -10%, hsl(150 100% 27% / 0.13), transparent 60%),
+      radial-gradient(900px 480px at -10% 115%, hsl(151 100% 18% / 0.09), transparent 55%);
+    background-attachment: fixed;
+  }
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- 侧边栏 ---------- */
+  .sidebar {
+    width: 264px; flex-shrink: 0; background: hsl(var(--sidebar));
+    border-right: 1px solid hsl(var(--sidebar-border));
+    display: flex; flex-direction: column; padding: 16px 12px;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 6px 8px 18px; }
+  .logo-badge {
+    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    color: #fff; font-weight: 800; font-size: 15px;
+  }
+  .logo-name { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+  .nav-group { margin-bottom: 18px; }
+  .nav-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    color: hsl(var(--muted-foreground)); padding: 0 10px 6px; opacity: .8;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px;
+    color: hsl(var(--sidebar-foreground)); font-size: 14px; font-weight: 500;
+    cursor: pointer; margin-bottom: 2px; transition: all .18s ease;
+  }
+  .nav-item .ico { width: 18px; height: 18px; opacity: .85; }
+  .nav-item:hover { background: hsl(var(--sidebar-accent)); }
+  .nav-item.active {
+    background: hsl(var(--sidebar-accent)); color: hsl(var(--sidebar-accent-foreground));
+    font-weight: 600;
+  }
+  .nav-item.active .dot { width: 6px; height: 6px; border-radius: 99px; background: hsl(var(--sidebar-ring)); }
+  .nav-item .badge {
+    margin-left: auto; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 99px;
+    background: hsl(var(--primary) / .12); color: hsl(var(--primary));
+  }
+  .sidebar-footer { margin-top: auto; }
+  .user-card {
+    display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px;
+    border: 1px solid hsl(var(--sidebar-border)); background: hsl(var(--sidebar));
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center;
+    background: hsl(var(--primary)); color: hsl(var(--primary-foreground));
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+  .user-mail { font-size: 11px; color: hsl(var(--muted-foreground)); }
+
+  /* ---------- 主区域 ---------- */
+  .main { flex: 1; padding: 20px 24px 32px; min-width: 0; }
+  .topbar {
+    display: flex; align-items: center; gap: 12px; padding: 4px 0 20px;
+    position: sticky; top: 0; z-index: 10;
+    background: linear-gradient(hsl(var(--background)) 70%, transparent);
+  }
+  .search {
+    flex: 1; max-width: 320px; display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 10px; border: 1px solid hsl(var(--input));
+    background: hsl(var(--card)); color: hsl(var(--muted-foreground)); font-size: 13px;
+  }
+  .kbd {
+    margin-left: auto; font-size: 11px; padding: 2px 6px; border-radius: 6px;
+    border: 1px solid hsl(var(--border)); background: hsl(var(--muted));
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .btn-theme {
+    padding: 8px 12px; border-radius: 10px; border: 1px solid hsl(var(--input));
+    background: hsl(var(--card)); font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: all .2s ease; color: hsl(var(--foreground));
+  }
+  .btn-theme:hover { background: hsl(var(--muted)); }
+
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .page-title { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+  .page-desc { font-size: 14px; color: hsl(var(--muted-foreground)); margin-top: 4px; }
+  .head-actions { display: flex; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px;
+    border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .3s ease; border: 1px solid transparent; white-space: nowrap;
+  }
+  .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+  .btn-primary:hover { box-shadow: 0 12px 26px -14px hsl(var(--ring) / .65); transform: translateY(-1px) scale(1.02); }
+  .btn-outline { background: transparent; border-color: hsl(var(--input)); color: hsl(var(--foreground)); }
+  .btn-outline:hover { background: hsl(var(--accent)); border-color: hsl(var(--accent)); color: hsl(var(--accent-foreground)); transform: scale(1.02); }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+
+  .grid-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 1100px) { .grid-cards { grid-template-columns: repeat(2, 1fr); } }
+  .card {
+    background: hsl(var(--card)); border: 1px solid hsl(var(--border));
+    border-radius: calc(var(--radius) + 2px); padding: 18px;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  }
+  .card:hover { border-color: hsl(var(--ring) / .35); box-shadow: 0 14px 34px -18px rgb(0 0 0 / .22); }
+  .stat-top { display: flex; align-items: center; justify-content: space-between; }
+  .stat-ico {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    background: hsl(var(--primary) / .1); color: hsl(var(--primary)); font-size: 17px;
+  }
+  .stat-trend { font-size: 12px; font-weight: 600; color: hsl(var(--success)); background: hsl(var(--success) / .1); padding: 3px 8px; border-radius: 99px; }
+  .stat-num { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin-top: 14px; }
+  .stat-label { font-size: 13px; color: hsl(var(--muted-foreground)); margin-top: 3px; }
+
+  .grid-2col { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 1100px) { .grid-2col { grid-template-columns: 1fr; } }
+  .card-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card-sub { font-size: 12px; color: hsl(var(--muted-foreground)); font-weight: 500; }
+
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 130px; padding-top: 6px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar {
+    width: 100%; max-width: 30px; border-radius: 8px 8px 4px 4px;
+    background: linear-gradient(to top, hsl(var(--chart-1)), hsl(var(--chart-2)));
+    opacity: .9; transition: opacity .2s;
+  }
+  .bar-col:hover .bar { opacity: 1; }
+  .bar-day { font-size: 10px; color: hsl(var(--muted-foreground)); }
+  .bar-val { font-size: 10px; font-weight: 700; color: hsl(var(--muted-foreground)); }
+
+  .team-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid hsl(var(--border)); }
+  .team-item:last-child { border-bottom: 0; }
+  .team-av { width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .team-body { min-width: 0; flex: 1; }
+  .team-name { font-size: 13px; font-weight: 600; }
+  .team-task { font-size: 12px; color: hsl(var(--muted-foreground)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+  .st-completed { color: hsl(var(--success)); background: hsl(var(--success) / .12); }
+  .st-progress { color: hsl(var(--info)); background: hsl(var(--info) / .12); }
+  .st-pending { color: hsl(var(--warning)); background: hsl(var(--warning) / .14); }
+
+  .reminder-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid hsl(var(--border)); }
+  .reminder-row:last-child { border-bottom: 0; }
+  .reminder-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: hsl(var(--warning) / .12); color: hsl(var(--warning)); font-size: 17px; }
+  .reminder-time { font-size: 12px; color: hsl(var(--muted-foreground)); }
+
+  .progress-row { margin-bottom: 14px; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .progress-head .p { color: hsl(var(--muted-foreground)); font-weight: 600; }
+  .track { height: 8px; border-radius: 99px; background: hsl(var(--muted)); overflow: hidden; }
+  .fill { height: 100%; border-radius: 99px; background: linear-gradient(to right, hsl(var(--chart-1)), hsl(var(--chart-2))); }
+
+  .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 1100px) { .grid-3col { grid-template-columns: 1fr; } }
+  .proj-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid hsl(var(--border)); }
+  .proj-item:last-child { border-bottom: 0; }
+  .proj-emoji { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: hsl(var(--secondary)); font-size: 17px; }
+  .proj-name { font-size: 13px; font-weight: 600; }
+  .proj-due { font-size: 12px; color: hsl(var(--muted-foreground)); }
+  .proj-tag { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: hsl(var(--primary) / .1); color: hsl(var(--primary)); }
+
+  .palette { display: flex; gap: 10px; }
+  .pal { flex: 1; text-align: center; }
+  .pal-swatch { height: 46px; border-radius: 12px; margin-bottom: 6px; }
+  .pal-name { font-size: 11px; color: hsl(var(--muted-foreground)); }
+
+  .timer {
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 30px; font-weight: 700;
+    letter-spacing: -0.03em; text-align: center; padding: 14px 0 4px;
+    color: hsl(var(--primary));
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 99px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+  .pill .c { width: 8px; height: 8px; border-radius: 99px; }
+  .note { margin-top: 24px; font-size: 12px; color: hsl(var(--muted-foreground)); text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-badge">S</div>
+      <div class="logo-name">SubManager</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">菜单</div>
+      <div class="nav-item active"><span class="ico">◈</span> 仪表盘 <span class="dot" style="margin-left:auto"></span></div>
+      <div class="nav-item"><span class="ico">▤</span> 我的订阅 <span class="badge">24</span></div>
+      <div class="nav-item"><span class="ico">◷</span> 续费日历</div>
+      <div class="nav-item"><span class="ico">◮</span> 数据分析</div>
+      <div class="nav-item"><span class="ico">☰</span> 团队</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">通用</div>
+      <div class="nav-item"><span class="ico">⚙</span> 设置</div>
+      <div class="nav-item"><span class="ico">?</span> 帮助</div>
+      <div class="nav-item"><span class="ico">⇥</span> 退出登录</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar">JS</div>
+        <div>
+          <div class="user-name">Jessin Sam</div>
+          <div class="user-mail">jessin@gmail.com</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <div class="topbar">
+      <div class="search">🔍 搜索订阅... <span class="kbd">⌘F</span></div>
+      <div class="top-actions">
+        <button class="btn-theme" onclick="toggleTheme(this)">🌓 切换深色</button>
+        <div class="avatar" style="width:32px;height:32px;font-size:11px">JS</div>
+      </div>
+    </div>
+
+    <div class="page-head">
+      <div>
+        <div class="page-title">仪表盘</div>
+        <div class="page-desc">规划、追踪并完成你的订阅管理。</div>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-primary">＋ 添加订阅</button>
+        <button class="btn btn-outline">⇪ 导入数据</button>
+      </div>
+    </div>
+
+    <!-- 统计卡 -->
+    <div class="grid-cards">
+      <div class="card">
+        <div class="stat-top"><div class="stat-ico">▦</div><span class="stat-trend">↑ 8%</span></div>
+        <div class="stat-num">24</div>
+        <div class="stat-label">订阅总数</div>
+      </div>
+      <div class="card">
+        <div class="stat-top"><div class="stat-ico">¥</div><span class="stat-trend">↑ 5%</span></div>
+        <div class="stat-num">¥1,280</div>
+        <div class="stat-label">每月支出</div>
+      </div>
+      <div class="card">
+        <div class="stat-top"><div class="stat-ico">◉</div><span class="stat-trend">↑ 12%</span></div>
+        <div class="stat-num">12</div>
+        <div class="stat-label">活跃订阅</div>
+      </div>
+      <div class="card">
+        <div class="stat-top"><div class="stat-ico">◷</div><span class="stat-trend" style="color:hsl(var(--warning));background:hsl(var(--warning)/.12)">3 天内</span></div>
+        <div class="stat-num">2</div>
+        <div class="stat-label">即将到期</div>
+      </div>
+    </div>
+
+    <!-- 中部 2 列 -->
+    <div class="grid-2col">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-title">每周活跃度 <span class="card-sub">平均 62% · 峰值 92%</span></div>
+          <div class="bars">
+            <div class="bar-col"><div class="bar" style="height:45%"></div><div class="bar-day">一</div><div class="bar-val">45%</div></div>
+            <div class="bar-col"><div class="bar" style="height:62%"></div><div class="bar-day">二</div><div class="bar-val">62%</div></div>
+            <div class="bar-col"><div class="bar" style="height:38%"></div><div class="bar-day">三</div><div class="bar-val">38%</div></div>
+            <div class="bar-col"><div class="bar" style="height:75%"></div><div class="bar-day">四</div><div class="bar-val">75%</div></div>
+            <div class="bar-col"><div class="bar" style="height:92%"></div><div class="bar-day">五</div><div class="bar-val">92%</div></div>
+            <div class="bar-col"><div class="bar" style="height:58%"></div><div class="bar-day">六</div><div class="bar-val">58%</div></div>
+            <div class="bar-col"><div class="bar" style="height:50%"></div><div class="bar-day">日</div><div class="bar-val">50%</div></div>
+          </div>
+          <div class="palette" style="margin-top:18px">
+            <div class="pal"><div class="pal-swatch" style="background:hsl(var(--chart-1))"></div><div class="pal-name">chart-1</div></div>
+            <div class="pal"><div class="pal-swatch" style="background:hsl(var(--chart-2))"></div><div class="pal-name">chart-2</div></div>
+            <div class="pal"><div class="pal-swatch" style="background:hsl(var(--chart-3))"></div><div class="pal-name">chart-3</div></div>
+            <div class="pal"><div class="pal-swatch" style="background:hsl(var(--chart-4))"></div><div class="pal-name">chart-4</div></div>
+            <div class="pal"><div class="pal-swatch" style="background:hsl(var(--chart-5))"></div><div class="pal-name">chart-5</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">我的订阅 <button class="btn btn-outline btn-sm" style="margin-left:auto">＋ 添加成员</button></div>
+          <div class="team-item"><div class="team-av" style="background:hsl(151 100% 18%)">NF</div><div class="team-body"><div class="team-name">Netflix</div><div class="team-task">高级版 · 4K 会员</div></div><span class="status st-completed">已续费</span></div>
+          <div class="team-item"><div class="team-av" style="background:hsl(199 89% 48%)">SP</div><div class="team-body"><div class="team-name">Spotify</div><div class="team-task">家庭计划 · 6 个账号</div></div><span class="status st-progress">进行中</span></div>
+          <div class="team-item"><div class="team-av" style="background:hsl(38 100% 49%)">DB</div><div class="team-body"><div class="team-name">DeepSeek</div><div class="team-task">API 用量包</div></div><span class="status st-pending">待处理</span></div>
+          <div class="team-item"><div class="team-av" style="background:hsl(144 38% 46%)">AO</div><div class="team-body"><div class="team-name">Amazon Prime</div><div class="team-task">年度会员</div></div><span class="status st-progress">进行中</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-title">续费提醒</div>
+          <div class="reminder-row"><div class="reminder-ico">◷</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Netflix 扣款</div><div class="reminder-time">时间：02.00 pm - 04.00 pm</div></div><button class="btn btn-primary btn-sm">续费</button></div>
+          <div class="reminder-row"><div class="reminder-ico">◷</div><div style="flex:1"><div style="font-size:13px;font-weight:600">iCloud+ 到期</div><div class="reminder-time">时间：Nov 28, 2024</div></div><button class="btn btn-outline btn-sm">查看</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">订阅状态分布</div>
+          <div class="progress-row"><div class="progress-head"><span>已完成</span><span class="p">10</span></div><div class="track"><div class="fill" style="width:42%"></div></div></div>
+          <div class="progress-row"><div class="progress-head"><span>进行中</span><span class="p">12</span></div><div class="track"><div class="fill" style="width:50%"></div></div></div>
+          <div class="progress-row"><div class="progress-head"><span>待处理</span><span class="p">2</span></div><div class="track"><div class="fill" style="width:8%;background:hsl(var(--warning))"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部 3 列 -->
+    <div class="grid-3col">
+      <div class="card">
+        <div class="card-title">最近订阅</div>
+        <div class="proj-item"><div class="proj-emoji">⚡</div><div style="min-width:0"><div class="proj-name">Develop API Endpoints</div><div class="proj-due">截止：Nov 26, 2024</div></div><span class="proj-tag">新</span></div>
+        <div class="proj-item"><div class="proj-emoji">🌊</div><div style="min-width:0"><div class="proj-name">Onboarding Flow</div><div class="proj-due">截止：Nov 28, 2024</div></div><span class="proj-tag">新</span></div>
+        <div class="proj-item"><div class="proj-emoji">🎨</div><div style="min-width:0"><div class="proj-name">Build Dashboard</div><div class="proj-due">截止：Nov 30, 2024</div></div></div>
+        <div class="proj-item"><div class="proj-emoji">🔍</div><div style="min-width:0"><div class="proj-name">Cross-Browser Testing</div><div class="proj-due">截止：Dec 6, 2024</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">下载移动端 App</div>
+        <div style="font-size:13px;color:hsl(var(--muted-foreground));margin-bottom:14px">换个方式管理订阅</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-primary">App Store</button>
+          <button class="btn btn-outline">Google Play</button>
+        </div>
+        <div class="pills" style="margin-top:16px">
+          <span class="pill"><span class="c" style="background:hsl(var(--success))"></span>成功</span>
+          <span class="pill"><span class="c" style="background:hsl(var(--warning))"></span>警告</span>
+          <span class="pill"><span class="c" style="background:hsl(var(--info))"></span>信息</span>
+          <span class="pill"><span class="c" style="background:hsl(var(--destructive))"></span>危险</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">本月使用时长</div>
+        <div class="timer">24:00:08</div>
+        <div class="progress-row" style="margin-top:10px"><div class="track"><div class="fill" style="width:64%"></div></div></div>
+        <div style="font-size:12px;color:hsl(var(--muted-foreground));text-align:center;margin-top:8px">目标完成度 64%</div>
+      </div>
+    </div>
+
+    <div class="note">主题配色取自参考站（Tasko / Donezo）：主色 #005e30 · 强调 #008b46 · 背景 #f8f9f5 · 圆角 1rem</div>
+  </main>
+</div>
+<script>
+  function toggleTheme(btn){
+    var el = document.documentElement;
+    var dark = el.classList.toggle('dark');
+    btn.textContent = dark ? '☀️ 切换浅色' : '🌓 切换深色';
+  }
+</script>
+</body>
+</html>

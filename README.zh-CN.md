@@ -1,4 +1,4 @@
-# 订阅管理系统 (Subscription Management System)
+# 订阅管理 (Subscription Manager)
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
