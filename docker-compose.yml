@@ -1,12 +1,13 @@
 services:
   subscription-manager:
-    # 默认从当前仓库源码构建镜像（推荐：确保运行的是你自己的最新代码，含绿色主题 + 中文）
-    build:
-      context: .
-      dockerfile: Dockerfile
-    # 若想改用 CI 自动发布到 GHCR 的镜像，请注释上面的 build 段并取消下面这行（二选一）：
-    # image: ghcr.io/aoomee/subman:latest
-    image: subscription-manager:local
+    # 默认拉取你自己 GHCR 上的美化镜像（CI 在 push main 时自动构建上传：绿色主题 + 中文）
+    # 若该镜像还没构建过，先推送 main 触发 CI，或改用下方 build 本地构建
+    image: ghcr.io/aoomee/subman:latest
+    # 本地构建备选：注释掉上面 image 行，取消下面注释（二选一）
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    #   image: subscription-manager:local
     container_name: subscription-manager
     env_file:
       - .env

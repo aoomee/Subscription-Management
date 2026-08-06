@@ -112,11 +112,79 @@ node -e 'const b=require("bcryptjs");console.log(b.hashSync("你的密码",12))'
 
 ---
 
+## 4.2 发布你的美化镜像到 GHCR
+
+镜像里装的**就是你自己美化后的项目**（绿色主题 + 中文）。发布后 `docker-compose.yml` 直接从 GHCR 拉取。
+
+### 方式 1：CI 自动发布（推荐，零操作）
+
+`.github/workflows/docker-build.yml` 会在以下时机自动构建并推送 `ghcr.io/aoomee/subman`：
+
+| 触发 | 推送的 tag |
+|------|-----------|
+| push 到 `main` | `latest`、`main`、`<短sha>` |
+| 打 tag `v*`（如 `v1.2.0`） | `latest`、`v1.2.0`、`<短sha>` |
+| Actions 手动触发（Run workflow） | `latest`、`<短sha>` |
+
+构建产物：`linux/amd64` + `linux/arm64` 双架构。**只要你 push 到 main，CI 就会自动把美化版构建成镜像上传，无需手动操作。**
+
+查看构建状态 / 手动触发：
+
+```bash
+# 打开 Actions 页面查看构建日志
+open https://github.com/aoomee/subman/actions
+# 手动触发：Actions → Build and Push Docker Image → Run workflow
+```
+
+### 方式 2：手动构建上传（不用 CI 时）
+
+```bash
+# 1. 登录 GHCR（Personal Access Token，权限需含 write:packages）
+echo $CR_PAT | docker login ghcr.io -u aoomee --password-stdin
+
+# 2. 在仓库根目录构建 + 推送
+cd subman
+docker build -t ghcr.io/aoomee/subman:latest .
+docker push ghcr.io/aoomee/subman:latest
+```
+
+### ⚠️ 重要：把 GHCR 包设为 Public
+
+GitHub 容器镜像默认是**私有**的，私有包在部署服务器上拉取会因未登录而失败。发布后请设置：
+
+1. 打开 https://github.com/users/aoomee/packages/container/package/subman
+2. 右侧 **Package settings** → **Change visibility** → 选 **Public**
+3. 确认（Public 包任何人可拉取，无需 token）
+
+---
+
 ## 5. 启动服务
 
-### 方式 A：从源码本地构建（推荐）
+仓库的 `docker-compose.yml` **默认从 GHCR 拉取你自己的美化镜像**（`ghcr.io/aoomee/subman:latest`，由 CI 自动构建上传，含绿色主题 + 中文），无需在本机编译。
 
-仓库的 `docker-compose.yml` **默认就是本地构建**，确保跑的是你自己的最新代码（含绿色主题 + 中文）：
+### 方式 A：从 GHCR 拉取（默认，推荐）
+
+```bash
+docker compose up -d
+```
+
+> 前提：镜像已发布到 GHCR（见 4.2），且 GHCR 包已设为 **Public**（否则拉取需登录）。
+
+### 方式 B：从源码本地构建（备选）
+
+想跳过 GHCR、直接本地编译，编辑 `docker-compose.yml`：
+
+```yaml
+services:
+  subscription-manager:
+    # image: ghcr.io/aoomee/subman:latest   ← 注释掉这行
+    build:                                   ← 取消注释 build 段
+      context: .
+      dockerfile: Dockerfile
+      image: subscription-manager:local
+```
+
+然后：
 
 ```bash
 docker compose up -d --build
@@ -126,27 +194,6 @@ docker compose up -d --build
 1. `frontend-builder` 阶段：`npm ci` + `vite build` 打包前端
 2. `backend-builder` 阶段：`npm ci --omit=dev` 安装后端依赖（含 better-sqlite3 原生编译）
 3. `production` 阶段：合并前端产物 + 后端代码，以非 root 用户 `nodeuser` 运行
-
-### 方式 B：从 GHCR 拉取预构建镜像
-
-CI（`.github/workflows/docker-build.yml`）会在推送 `main` 时自动构建并发布到 `ghcr.io/aoomee/subman`。
-
-编辑 `docker-compose.yml`：
-
-```yaml
-services:
-  subscription-manager:
-    # build:            ← 注释掉 build 段
-    #   context: .
-    #   dockerfile: Dockerfile
-    image: ghcr.io/aoomee/subman:latest   ← 取消注释这行
-```
-
-然后：
-
-```bash
-docker compose up -d
-```
 
 ### 5.1 首次启动流程
 
@@ -208,15 +255,15 @@ docker inspect --format='{{.State.Health.Status}}' subscription-manager
 ## 7. 升级到新版本
 
 ```bash
-# 拉最新代码
+# 拉最新代码（触发 CI 重新构建并上传最新镜像）
 git pull
 
-# 方式 A：重新构建镜像并滚动更新
-docker compose up -d --build
-
-# 方式 B：拉取最新 GHCR 镜像
+# 方式 A（默认，GHCR）：拉取最新镜像并滚动更新
 docker compose pull
 docker compose up -d
+
+# 方式 B（本地构建）：重新构建镜像
+docker compose up -d --build
 
 # 清理旧镜像
 docker image prune -f
@@ -387,6 +434,12 @@ PORT=8080 docker compose up -d
 ```bash
 mkdir -p data && chown 1001:1001 data
 ```
+
+### 11.8 拉取 GHCR 镜像失败 / denied
+
+- 先确认 GHCR 包已设为 **Public**（见 4.2）。
+- 私有包需先 `docker login ghcr.io -u aoomee` 再拉取。
+- 镜像可能还没构建：检查 Actions 是否成功，或改用本地 build。
 
 ---
 
