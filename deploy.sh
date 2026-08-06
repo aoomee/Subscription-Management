@@ -43,8 +43,11 @@ if [ ! -f .env ]; then
   cp .env.production.example .env
   ADMIN_PASSWORD=$(openssl rand -base64 12 | tr -d '=/+' | head -c 12)
   SESSION_SECRET=$(openssl rand -hex 32)
-  sed -i "s|^ADMIN_PASSWORD=.*|ADMIN_PASSWORD=$ADMIN_PASSWORD|" .env
-  sed -i "s|^SESSION_SECRET=.*|SESSION_SECRET=$SESSION_SECRET|" .env
+  # 先删掉模板里的注释占位行，再把真实密码/密钥追加进 .env（保证一定生效）
+  sed -i '/^# *ADMIN_PASSWORD=/d; /^ADMIN_PASSWORD=/d' .env
+  sed -i '/^# *SESSION_SECRET=/d; /^SESSION_SECRET=/d' .env
+  echo "ADMIN_PASSWORD=$ADMIN_PASSWORD" >> .env
+  echo "SESSION_SECRET=$SESSION_SECRET" >> .env
   echo ""
   echo "=============================================="
   echo "  请务必记下以下登录信息："
