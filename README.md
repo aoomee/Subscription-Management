@@ -6,6 +6,8 @@
 
 ✅ 中文界面 · 🔒 本地存储 · 🐳 一键 Docker 部署
 
+---
+
 ## ✨ 功能亮点
 
 - 📋 **订阅管理** — 新增 / 编辑 / 续费 / 删除，全生命周期管理
@@ -23,25 +25,88 @@
 ![月度花费](docs/images/monthly-expense.png)
 ![报表分析](docs/images/reports.png)
 
-## 🚀 快速开始
+## 🚀 部署教程
 
-推荐使用 Docker，一条命令即可启动（自动拉取镜像，免编译）：
+### 方式一：一键脚本（推荐，最简单）
+
+在服务器上执行**一条命令**，自动完成：检查环境 → 下载代码 → 生成账号密码 → 启动 → 输出访问地址。
 
 ```bash
-docker run -d \
-  --name subman \
-  -e NODE_ENV=production \
-  -e SESSION_SECRET=请换成随机密钥 \
-  -e ADMIN_USERNAME=admin \
-  -e ADMIN_PASSWORD=请换成你的密码 \
-  -v subman-data:/app/data \
-  -p 3001:3001 \
-  ghcr.io/aoomee/subman:latest
+curl -sSL https://raw.githubusercontent.com/aoomee/subman/main/deploy.sh -o deploy.sh && bash deploy.sh
 ```
 
-启动后访问 `http://你的服务器IP:3001` 即可使用。
+脚本会自动帮你：
 
-> 📖 详细中文部署文档（含 .env 配置、HTTPS 反向代理、备份恢复、常见问题）：[docs/DEPLOYMENT.zh-CN.md](docs/DEPLOYMENT.zh-CN.md)
+1. 检查服务器是否已安装 Docker 和 Docker Compose
+2. 下载项目代码到 `~/subman`
+3. **自动生成**管理员密码和会话密钥（写入 `.env`）
+4. 启动容器并等待服务就绪
+5. 最后输出 **访问地址、账号、密码**（请务必记下！）
+
+> 💡 以后想升级到最新版？重新运行一次 `cd ~/subman && bash deploy.sh` 即可，自动拉取更新并重启。
+
+### 方式二：Docker Compose 手动搭建
+
+适合想自己掌控每一步、或需要自定义配置的用户。
+
+**第 1 步：准备服务器**（需安装 Docker 与 Docker Compose v2）
+
+**第 2 步：下载代码**
+
+```bash
+git clone https://github.com/aoomee/subman.git
+cd subman
+```
+
+**第 3 步：创建配置文件 `.env`**
+
+```bash
+cp .env.production.example .env
+```
+
+然后编辑 `.env`，**至少**填写以下三项：
+
+```bash
+# 管理员账号
+ADMIN_USERNAME=admin
+
+# 管理员密码（首次启动用）
+ADMIN_PASSWORD=换成你自己的强密码
+
+# 会话密钥（必填！可用命令生成：openssl rand -hex 32）
+SESSION_SECRET=换成随机生成的密钥
+```
+
+**第 4 步：启动**
+
+```bash
+docker compose up -d
+```
+
+首次启动会自动从 `ghcr.io/aoomee/subman:latest` 下载镜像（约 3~5 分钟）。
+
+**第 5 步：访问**
+
+浏览器打开 `http://你的服务器IP:3001`，用上面设置的账号密码登录即可。
+
+**常用命令：**
+
+```bash
+docker compose logs -f                              # 查看运行日志
+docker compose restart                              # 重启服务
+docker compose pull && docker compose up -d         # 更新到最新版
+docker compose down                                 # 停止并删除容器（数据保留）
+```
+
+**可选配置**（在 `.env` 里取消注释并填写）：
+
+| 配置项 | 说明 |
+|--------|------|
+| `PORT=3001` | 对外访问端口（默认 3001）|
+| `BASE_CURRENCY=CNY` | 默认币种，支持 USD / EUR / GBP / CNY / JPY / CAD / AUD / TRY / HKD |
+| `TIANAPI_KEY=xxx` | 天行数据 API 密钥，用于实时汇率（可选，不填则用内置汇率）|
+| `TELEGRAM_BOT_TOKEN=xxx` | Telegram 机器人 Token，用于到期通知（可选）|
+| `EMAIL_HOST` 等 | 邮件 SMTP 配置，用于邮件通知（可选）|
 
 ## 🛠 技术栈
 
