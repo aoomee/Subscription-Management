@@ -3,6 +3,10 @@ FROM node:20-alpine AS frontend-builder
 
 WORKDIR /app
 
+# Install build dependencies (root deps include better-sqlite3, a native module;
+# ensures npm ci never fails even if prebuilt binaries are unavailable)
+RUN apk add --no-cache python3 make g++
+
 # Copy frontend package files first (for better caching)
 COPY package*.json ./
 
